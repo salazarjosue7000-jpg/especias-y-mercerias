@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Especias y Mercerías "Niña Carmen"</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0; padding: 0;
+        background: #faf6ee;
+        color: #333;
+    }
+
+    header {
+        background: #b78c5a;
+        padding: 20px;
+        text-align: center;
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .container {
+        padding: 20px;
+    }
+
+    .home-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    button {
+        padding: 15px 25px;
+        font-size: 20px;
+        border: none;
+        background: #b78c5a;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        transition: 0.2s;
+    }
+    button:hover {
+        background: #a0784d;
+    }
+    
+    /* Estilo adicional para el botón de WhatsApp (ÚNICO) */
+    .whatsapp-btn {
+        background: #25D366 !important; /* Color verde de WhatsApp */
+        margin: 30px auto 0 auto;
+        display: block;
+        width: 100%;
+        max-width: 400px;
+    }
+    .whatsapp-btn:hover {
+        background: #1e9e4f !important;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .product-card img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        border-radius: 10px;
+        background: #eee;
+    }
+
+    .product-card h3 {
+        margin: 10px 0 5px;
+        font-size: 17px;
+    }
+
+    .product-card p {
+        font-size: 14px;
+        color: #555;
+    }
+
+    .checkbox {
+        margin-top: 10px;
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+    
+    .price-tag {
+        font-weight: bold;
+        color: #b78c5a;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    #backBtn {
+        margin-top: 20px;
+        display: none;
+    }
+    
+    /* NUEVO ESTILO PARA EL ÁREA DE CARRITO EN INICIO */
+    .carrito-resumen-area {
+        margin-top: 50px; 
+        padding: 20px;
+        background: #f7f3ed; 
+        border: 1px solid #e0d8c7;
+        border-radius: 12px;
+    }
+
+    #listaCarrito {
+        background: white; 
+        padding: 15px; 
+        border-radius: 8px; 
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    .cart-item {
+        display: flex; 
+        justify-content: space-between; 
+        padding: 8px 0; 
+        border-bottom: 1px dotted #e0e0e0;
+        font-size: 16px;
+    }
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+</style>
+</head>
+<body onload="renderCarrito()">
+
+<header>Especias y Mercerías "Niña Carmen"</header>
+
+<div class="container">
+
+    <div id="inicio">
+        <h2 style="text-align:center;">Bienvenido</h2>
+        <p style="text-align:center;">Selecciona una categoría</p>
+
+        <div class="home-buttons">
+            <button onclick="abrirCategoria('especias')">ESPECIAS</button>
+            <button onclick="abrirCategoria('mercerias')">MERCERÍAS</button>
+        </div>
+
+        <h3 style="text-align:center; margin-top:40px;">Espacio para imágenes del negocio:</h3>
+        <div style="text-align:center; padding:20px; border:1px dashed #b78c5a; border-radius:10px;">
+            <p style="opacity:0.4;">(Agrega imágenes aquí)</p>
+        </div>
+        
+        <div id="carritoResumen" class="carrito-resumen-area">
+            <h2 style="text-align:center;">🛒 Tu Pedido (<span id="carritoContador">0</span> Artículos)</h2>
+            <div id="listaCarrito">
+                </div>
+            
+            <button onclick="enviarPedido()" class="whatsapp-btn" id="btnEnviarPedido" style="display:none;">
+                Enviar Pedido Total por WhatsApp
+            </button>
+        </div>
+        
+    </div>
+
+    <button id="backBtn" onclick="volverInicio()">⬅ Volver</button>
+    <div id="catalogo" style="display:none;">
+        <h2 id="tituloCategoria"></h2>
+        <div id="productContainer" class="product-grid"></div>
+    </div>
+
+</div>
+
+<script>
+/*** CONFIG: tu número de WhatsApp (formato internacional, El Salvador: 503XXXXXXXX) ***/
+const WHATSAPP_NUMBER = "50372664662";
+
+/*** PRODUCTOS EDITABLES (Ejemplo lleno para demostración) ***/
+const productos = {
+    especias: [
+        { id:"e1", name:"Canela, Carton de 12 unidades", desc:"Ideal para postres y bebidas.", price:1.50, img:"" },
+        { id:"e2", name:"Comino Molido", desc:"Para adobar carnes y frijoles.", price:0.75, img:"" },
+        { id:"e3", name:"Pimienta Negra", desc:"Entera o molida.", price:2.00, img:"" },
+        { id:"e4", name:"Ajo en Polvo", desc:"Práctico y potente.", price:1.00, img:"" },
+        { id:"e5", name:"Orégano Seco", desc:"Esencial para pizzas y salsas.", price:0.60, img:"" },
+        { id:"e6", name:"Pimentón Dulce", desc:"Color y sabor para guisos.", price:1.10, img:"" },
+        { id:"e7", name:"Clavo de Olor", desc:"Aroma intenso para caldos y postres.", price:1.80, img:"" },
+        { id:"e8", name:"Vainilla Líquida", desc:"Extracto natural de vainilla.", price:2.50, img:"" },
+        { id:"e9", name:"Cúrcuma", desc:"Para color y beneficios saludables.", price:1.20, img:"" },
+        { id:"e10", name:"Anís Estrellado", desc:"Decorativo y aromático.", price:3.00, img:"" },
+        { id:"e11", name:"Jengibre Molido", desc:"Para té e infusiones.", price:1.40, img:"" },
+        { id:"e12", name:"Albahaca Seca", desc:"Clásica de la cocina italiana.", price:0.90, img:"" },
+        { id:"e13", name:"Laurel", desc:"Hojas secas, para caldos.", price:0.50, img:"" },
+        { id:"e14", name:"Nuez Moscada", desc:"Entera, para rallar.", price:2.20, img:"" },
+        { id:"e15", name:"Azafrán", desc:"El condimento más valorado.", price:5.00, img:"" },
+        { id:"e16", name:"Mostaza en Grano", desc:"Para encurtidos y salsas.", price:1.30, img:"" },
+        { id:"e17", name:"Cebolla en Polvo", desc:"Añade sabor umami.", price:0.95, img:"" },
+        { id:"e18", name:"Chile en Polvo (Picante)", desc:"Para los amantes del picante.", price:1.15, img:"" },
+        { id:"e19", name:"Romero Seco", desc:"Para carnes asadas.", price:1.60, img:"" },
+        { id:"e20", name:"Tomillo Seco", desc:"Ideal para aves y sopas.", price:0.70, img:"" },
+        { id:"e21", name:"Achiote en Pasta", desc:"Para adobos y marinadas.", price:2.80, img:"" },
+        { id:"e22", name:"Sal Marina Gruesa", desc:"Para molinillos.", price:0.85, img:"" },
+        { id:"e23", name:"Mix de Curry", desc:"Mezcla india de especias.", price:1.90, img:"" },
+        { id:"e24", name:"Estragón", desc:"Sabor a anís suave.", price:1.75, img:"" },
+        { id:"e25", name:"Perejil Deshidratado", desc:"Para decorar y saborizar.", price:0.65, img:"" },
+        { id:"e26", name:"Semillas de Sésamo", desc:"Para panadería y ensaladas.", price:1.05, img:"" },
+        { id:"e27", name:"Cardamomo", desc:"Aromático, para café y postres.", price:4.50, img:"" },
+        { id:"e28", name:"Garam Masala", desc:"Mezcla de especias del sur de Asia.", price:2.10, img:"" },
+        { id:"e29", name:"Eneldo", desc:"Para pescados y pepinillos.", price:1.35, img:"" },
+        { id:"e30", name:"Paprika Ahumada", desc:"Sabor intenso y diferente.", price:1.70, img:"" },
+    ],
+    mercerias: [
+        { id:"m1", name:"Hilo de Algodón Blanco", desc:"Bobina de 100 metros.", price:0.40, img:"" },
+        { id:"m2", name:"Set de Agujas (Surtido)", desc:"Para diferentes telas.", price:1.00, img:"" },
+        { id:"m3", name:"Cinta Métrica", desc:"Flexible, de 1.5 metros.", price:0.80, img:"" },
+        { id:"m4", name:"Elástico Fino", desc:"3mm de ancho, por metro.", price:0.25, img:"" },
+        { id:"m5", name:"Cierres (Zippers) 20cm", desc:"Varios colores.", price:0.75, img:"" },
+        { id:"m6", name:"Tijeras de Sastre", desc:"Corte preciso y ergonómico.", price:5.50, img:"" },
+        { id:"m7", name:"Botones de Camisa (x12)", desc:"Perlados, 4 orificios.", price:1.20, img:"" },
+        { id:"m8", name:"Lana Acrílica", desc:"Ovillo de 100 gramos.", price:2.00, img:"" },
+        { id:"m9", name:"Alfileres de Cabeza", desc:"Caja de 100 unidades.", price:0.60, img:"" },
+        { id:"m10", name:"Tiza de Sastre", desc:"Para marcar telas.", price:0.50, img:"" },
+        { id:"m11", name:"Dedal de Metal", desc:"Protege tu dedo al coser.", price:0.30, img:"" },
+        { id:"m12", name:"Aguja de Ganchillo #4", desc:"Para tejidos finos.", price:1.50, img:"" },
+        { id:"m13", name:"Cinta de Raso", desc:"Rollo de 5 metros, 1cm ancho.", price:1.80, img:"" },
+        { id:"m14", name:"Parches Termoadhesivos", desc:"Diseños infantiles.", price:1.00, img:"" },
+        { id:"m15", name:"Cuentas de Plástico", desc:"Para bisutería.", price:2.50, img:"" },
+        { id:"m16", name:"Cordón Elástico Grueso", desc:"Para pantalones o sudaderas.", price:0.45, img:"" },
+        { id:"m17", name:"Set de Imperdibles", desc:"Surtido de tamaños.", price:0.70, img:"" },
+        { id:"m18", name:"Tela de Fieltro (Hoja)", desc:"Varios colores.", price:0.90, img:"" },
+        { id:"m19", name:"Hilo de Poliéster Negro", desc:"Alta resistencia.", price:0.40, img:"" },
+        { id:"m20", name:"Pegamento para Tela", desc:"Secado rápido.", price:3.50, img:"" },
+        { id:"m21", name:"Entretela Adhesiva", desc:"Para dar cuerpo a telas.", price:2.20, img:"" },
+        { id:"m22", name:"Hebillas Plásticas", desc:"Para correas de mochila.", price:0.60, img:"" },
+        { id:"m23", name:"Encaje Decorativo", desc:"Por metro, varios diseños.", price:1.10, img:"" },
+        { id:"m24", name:"Kit de Viaje para Coser", desc:"Miniaturas esenciales.", price:4.00, img:"" },
+        { id:"m25", name:"Ojetes de Metal (Set)", desc:"Para ropa o lona.", price:1.50, img:"" },
+        { id:"m26", name:"Botones a Presión", desc:"Caja de 10 unidades.", price:1.30, img:"" },
+        { id:"m27", name:"Aguja para Bordar", desc:"Punta especial.", price:0.85, img:"" },
+        { id:"m28", name:"Aplicaciones de Tela", desc:"Flores y figuras.", price:1.70, img:"" },
+        { id:"m29", name:"Limpiapipas de Colores", desc:"Para manualidades.", price:1.25, img:"" },
+        { id:"m30", name:"Pompones de Lana", desc:"Bolsa pequeña surtida.", price:1.40, img:"" },
+    ]
+};
+
+let carrito = [];
+
+// Mapeo combinado de productos para buscar por ID fácilmente
+const todosLosProductos = [
+    ...productos.especias, 
+    ...productos.mercerias
+].filter(p => p.name); 
+
+/** * Actualiza la vista del carrito en la página de inicio.
+ */
+function renderCarrito() {
+    const contador = document.getElementById("carritoContador");
+    const listaCont = document.getElementById("listaCarrito");
+    const btnPedido = document.getElementById("btnEnviarPedido");
+    let subtotal = 0;
+    
+    contador.textContent = carrito.length;
+
+    if (carrito.length === 0) {
+        listaCont.innerHTML = '<p style="text-align:center; color:#888; margin: 0;">No has seleccionado ningún producto aún.</p>';
+        btnPedido.style.display = 'none';
+    } else {
+        btnPedido.style.display = 'block';
+
+        const listaHTML = carrito.map(id => {
+            const producto = todosLosProductos.find(p => p.id === id);
+            if (!producto) return '';
+            
+            subtotal += producto.price;
+            
+            return `<div class="cart-item">
+                        <span>${producto.name}</span>
+                        <span style="font-weight:bold; color:#b78c5a;">$${producto.price.toFixed(2)}</span>
+                    </div>`;
+        }).join('');
+
+        // Añadir el subtotal al final de la lista
+        const totalHTML = `<div class="cart-item" style="border-top: 2px solid #b78c5a; margin-top: 10px; padding-top: 10px; font-size: 18px;">
+                            <span>*SUBTOTAL ESTIMADO:*</span>
+                            <span style="font-weight:bold; color:#333;">$${subtotal.toFixed(2)}</span>
+                        </div>`;
+
+        listaCont.innerHTML = listaHTML + totalHTML;
+    }
+}
+
+function abrirCategoria(cat) {
+    document.getElementById("inicio").style.display = "none";
+    document.getElementById("catalogo").style.display = "block";
+    document.getElementById("backBtn").style.display = "block";
+
+    document.getElementById("tituloCategoria").textContent = 
+        cat === "especias" ? "Catálogo de Especias" : "Catálogo de Mercerías";
+
+    renderProductos(productos[cat]);
+}
+
+function volverInicio() {
+    document.getElementById("inicio").style.display = "block";
+    document.getElementById("catalogo").style.display = "none";
+    document.getElementById("backBtn").style.display = "none";
+    
+    // Al volver al inicio, renderizar el carrito completo
+    renderCarrito(); 
+}
+
+function renderProductos(lista) {
+    const cont = document.getElementById("productContainer");
+    cont.innerHTML = "";
+
+    lista.forEach(p => {
+        // Solo renderiza si tiene nombre (para ignorar los {id:"", name:""} vacíos)
+        if (!p.name) return; 
+        
+        const card = document.createElement("div");
+        card.className = "product-card";
+
+        // Verifica si el producto ya está en el carrito para marcar el checkbox
+        const isChecked = carrito.includes(p.id);
+
+        card.innerHTML = `
+            <img src="${p.img || ''}" alt="Imagen de ${p.name}">
+            <h3>${p.name}</h3>
+            <span class="price-tag">$${p.price.toFixed(2)}</span>
+            <p>${p.desc}</p>
+            <label>
+                <input type="checkbox" class="checkbox" onchange="toggleCarrito('${p.id}', this)" ${isChecked ? 'checked' : ''}>
+                Añadir al Pedido
+            </label>
+        `;
+
+        cont.appendChild(card);
+    });
+}
+
+function toggleCarrito(id, checkbox) {
+    if (checkbox.checked) {
+        if (!carrito.includes(id)) {
+            carrito.push(id);
+        }
+    } else {
+        carrito = carrito.filter(x => x !== id);
+    }
+    
+    // Actualiza el contador del carrito visible incluso si el cliente está en el catálogo
+    if (document.getElementById("carritoContador")) {
+        document.getElementById("carritoContador").textContent = carrito.length;
+    }
+}
+
+/** * Genera el mensaje de WhatsApp con todos los productos seleccionados (de ambas categorías)
+ */
+function enviarPedido() {
+    if (carrito.length === 0) {
+        alert("¡Tu carrito está vacío! Selecciona al menos un producto antes de enviar el pedido.");
+        return;
+    }
+
+    let subtotal = 0;
+    
+    const productosSeleccionados = carrito.map(id => {
+        const producto = todosLosProductos.find(p => p.id === id);
+        if (producto) {
+            subtotal += producto.price;
+            // Formato para WhatsApp: * Nombre del Producto ($0.00)
+            return `* ${producto.name} ($${producto.price.toFixed(2)})`;
+        }
+        return null;
+    }).filter(item => item !== null); 
+
+    const listaProductos = productosSeleccionados.join('\n');
+
+    let mensaje = `¡Hola! Vengo del catálogo web y me gustaría hacer el siguiente pedido de "Niña Carmen":\n\n`;
+    mensaje += `*--- MI PEDIDO (${carrito.length} artículos) ---\n`;
+    mensaje += `${listaProductos}\n`;
+    mensaje += `*----------------------------------*\n`;
+    mensaje += `*Subtotal Estimado: $${subtotal.toFixed(2)}*\n\n`;
+    mensaje += `Por favor, confírmame la disponibilidad y el total de la compra. ¡Gracias!`;
+
+    // Codifica el mensaje para la URL de WhatsApp
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+    
+    // Abre WhatsApp en una nueva pestaña
+    window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>
